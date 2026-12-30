@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-jogo="megasena">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palpite em Família: jogos para Mega-Sena, Quina e Lotofácil</title>
+<meta name="description" content="Gere jogos com base nos números que já saíram, veja quanto custa e leve para o site da CAIXA.">
+<meta name="author" content="JuanIan7 (https://github.com/JuanIan7)">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Palpite em Família">
+<meta property="og:description" content="Jogos para Mega-Sena, Quina e Lotofácil com base no que já saiu.">
+<meta name="theme-color" content="#00693f">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <p class="marca">Palpite em Família</p>
+  <p class="lema">Escolha a loteria, gere os jogos e leve para o site da CAIXA.</p>
+</header>
+
+<nav class="abas" id="abas" aria-label="Loteria"></nav>
+
+<main>
+  <section class="mesa" aria-label="Gerar jogos">
+    <form class="painel" id="form">
+      <fieldset>
+        <legend>Quantos jogos?</legend>
+        <div class="contador">
+          <button type="button" id="menos" aria-label="Diminuir 5 jogos">−5</button>
+          <output id="qtd" aria-live="polite">10</output>
+          <button type="button" id="mais" aria-label="Aumentar 5 jogos">+5</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Quantos números em cada jogo?</legend>
+        <div class="opcoes" id="tamanhos"></div>
+        <p class="ajuda" id="ajudaTamanho"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Com base em quê?</legend>
+        <div class="opcoes largas" id="bases"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Quanto favorecer os que mais saíram?</legend>
+        <div class="opcoes largas" id="niveis"></div>
+      </fieldset>
+      <div class="conta" aria-live="polite">
+        <p><span>Vai custar</span><strong id="custo"></strong></p>
+        <p><span>Chance do prêmio principal</span><b id="chance"></b></p>
+      </div>
+      <button class="principal" id="gerar"></button>
+    </form>
+
+    <div class="volante" id="volante">
+      <div class="volanteTopo"><h2 id="volTitulo"></h2><p id="volLegenda"></p></div>
+      <div class="grade" id="grade"></div>
+      <div class="escala"><span>saiu menos</span><i></i><span>saiu mais</span></div>
+    </div>
+  </section>
+
+  <section class="resultado" id="resultado" hidden aria-label="Jogos gerados">
+    <div class="resTopo">
+      <div><h2 id="resTitulo"></h2><p id="resResumo"></p></div>
+      <div class="acoes">
+        <button type="button" id="copiar">Copiar</button>
+        <button type="button" id="zap">Enviar no WhatsApp</button>
+        <button type="button" id="imprimir">Imprimir</button>
+      </div>
+    </div>
+    <ol class="jogos" id="jogos"></ol>
+    <p class="ajuda">Toque num jogo para vê-lo no volante. Marque “Apostei” conforme for registrando na CAIXA. A lista fica guardada só neste aparelho.</p>
+  </section>
+
+  <section class="bloco" id="cobrir">
+    <h2>Quanto custa cobrir tudo?</h2>
+    <p class="intro" id="cobIntro"></p>
+    <label class="regua" for="faixa"><span id="cobRotulo"></span>
+      <input type="range" id="faixa"></label>
+    <dl class="numeros">
+      <div><dt>Jogos simples</dt><dd id="cobJogos"></dd></div>
+      <div><dt>Custo</dt><dd id="cobCusto"></dd></div>
+      <div><dt>Chance de acertar tudo</dt><dd id="cobChance"></dd></div>
+      <div><dt>Marcando 1 jogo por segundo</dt><dd id="cobTempo"></dd></div>
+    </dl>
+    <p id="cobNota"></p>
+    <p class="ajuda" id="cobLista"></p>
+  </section>
+
+  <section class="bloco" id="historico">
+    <h2>O que já saiu</h2>
+    <p class="intro" id="hisIntro"></p>
+    <div class="colunas" id="hisColunas"></div>
+  </section>
+
+  <section class="bloco" id="verdade">
+    <h2>Isso aumenta a chance de ganhar?</h2>
+    <p class="intro">Não. Cada sorteio começa do zero, e as bolinhas não lembram o que já saiu.</p>
+    <p id="verTeste"></p>
+    <p>O que aumenta a chance é fazer mais jogos, e aí o custo sobe junto. Use como brincadeira e aposte só o que não vai fazer falta.</p>
+  </section>
+
+  <section class="bloco" id="apostar">
+    <h2>Como apostar</h2>
+    <div class="caminhos">
+      <div>
+        <h3>Pela internet</h3>
+        <ol>
+          <li>Entre em <a href="https://www.loteriasonline.caixa.gov.br" target="_blank" rel="noopener">loteriasonline.caixa.gov.br</a> ou no aplicativo Loterias CAIXA.</li>
+          <li>Faça o login da CAIXA. É preciso ter CPF e 18 anos ou mais.</li>
+          <li>Escolha <span class="nomeJogo"></span> e a quantidade de números de cada jogo.</li>
+          <li>Marque os números do Jogo 1 e coloque no carrinho. Repita com os outros.</li>
+          <li>Confira o total no carrinho, pague e guarde o comprovante. O site pode pedir um valor mínimo por compra.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Na lotérica</h3>
+        <ol>
+          <li>Imprima a lista daqui ou abra no celular.</li>
+          <li>Pegue o volante de <span class="nomeJogo"></span> e marque um jogo em cada quadro.</li>
+          <li>Se o jogo tiver mais números que o normal, marque também a quantidade de números.</li>
+          <li>Entregue no caixa, pague e confira os números no bilhete.</li>
+          <li>Guarde o bilhete: ele é a prova do jogo. O prêmio vence em 90 dias.</li>
+        </ol>
+      </div>
+    </div>
+    <div id="virada"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Site de família, sem ligação com a CAIXA. Não vende nem registra apostas. Proibido para menores de 18 anos.</p>
+  <p>Resultados: CAIXA. Preços conferidos em 29/12/2026. <span id="atualizado"></span></p>
+  <a class="assinatura" href="https://github.com/JuanIan7" target="_blank" rel="noopener">
+    <img src="assets/logo-juanian7.png" alt="" width="44" height="44">
+    <span>Desenvolvido por JuanIan7<br>© 2026 Juan Carlos Silva de Araujo. Todos os direitos reservados.</span></a>
+</footer>
+<div class="aviso" id="aviso" role="status"></div>
+<script src="dados/dados.js"></script>
+<script src="gerador.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
