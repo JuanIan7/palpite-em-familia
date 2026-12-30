@@ -34,7 +34,7 @@ fieldset{position:relative}
 .dica{position:relative;width:1.55rem;height:1.55rem;margin-left:.3rem;padding:0;border:2px solid var(--tinta);border-radius:50%;background:#fff;color:var(--tinta);font:700 1rem/1 Barlow,sans-serif;vertical-align:.08em}
 .dica::after{content:"";position:absolute;inset:-.65rem}
 .dica[aria-expanded=true]{background:var(--tinta);color:#fff}
-.balao{position:absolute;z-index:4;left:0;bottom:calc(100% + .4rem);width:min(25rem,100%);background:var(--caneta);color:#fff;border-radius:10px;padding:.85rem 1rem;font-size:1rem;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.balao{position:absolute;z-index:4;left:0;bottom:calc(100% + 2.5rem);width:min(25rem,100%);background:var(--caneta);color:#fff;border-radius:10px;padding:.85rem 1rem;font-size:1rem;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .caixa{display:block;text-align:center;border:2px solid var(--tinta);border-radius:10px;background:#fff;color:var(--tinta);font:600 1.3rem/1 var(--cond);padding:.9rem;text-decoration:none}
 .caixa:hover{background:rgba(var(--rgb),.1)}
 .resultado .caixa{margin-top:1rem}
