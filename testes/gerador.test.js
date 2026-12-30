@@ -32,4 +32,15 @@ for (const [id, j] of Object.entries(G.JOGOS)) {
     assert(media("muito") > media("pouco") && media("medio") > normal, `${id} ${base} viés`);
   }
 }
+// somar sorteio a sorteio no navegador dá o mesmo que o cálculo do servidor
+for (const [id, j] of Object.entries(G.JOGOS)) {
+  const h = JSON.parse(fs.readFileSync(path.join(__dirname, `../dados/historico-${id}.json`), "utf8")).slice(-150);
+  const e = D[id].todos, base = { n: 0, freq: Array(j.total).fill(0), pares: Array(e.pares.length).fill(0), qtdPares: {}, comSeguidos: 0, topTrios: [] };
+  // parte da estatística completa menos os últimos 150 e soma de volta
+  const tirar = structuredClone(base); for (const c of h) G.somar(j, tirar, c[3]);
+  const s = structuredClone(e); s.n -= 150; s.freq = s.freq.map((x, i) => x - tirar.freq[i]); s.pares = s.pares.map((x, i) => x - tirar.pares[i]);
+  for (const k in tirar.qtdPares) s.qtdPares[k] -= tirar.qtdPares[k];
+  for (const c of h) G.somar(j, s, c[3]);
+  for (const k of ["n", "freq", "pares", "qtdPares", "topPares", "topSeguidos"]) assert.deepEqual(s[k], e[k], id + " " + k);
+}
 console.log("ok: preços, chances e gerador conferidos");

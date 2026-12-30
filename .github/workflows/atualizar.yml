@@ -1,8 +1,9 @@
 name: Atualizar resultados
 on:
   schedule:
-    - cron: "0 13 * * *" # 10h em Brasília
+    - cron: "7,37 * * * *" # a cada 30 min; só grava quando a CAIXA publica algo novo
   workflow_dispatch:
+concurrency: atualizar
 permissions:
   contents: write
 jobs:

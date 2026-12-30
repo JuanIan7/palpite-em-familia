@@ -14,12 +14,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body>
 <header class="topo">
   <p class="marca">Palpite em Família</p>
-  <p class="lema">Escolha a loteria, gere os jogos e leve para o site da CAIXA.</p>
+  <p class="lema">Escolha a loteria, gere os jogos e leve para o site da CAIXA. <span id="conferido"></span></p>
 </header>
 
 <nav class="abas" id="abas" aria-label="Loteria"></nav>
@@ -28,7 +28,8 @@
   <section class="mesa" aria-label="Gerar jogos">
     <form class="painel" id="form">
       <fieldset>
-        <legend>Quantos jogos?</legend>
+        <legend>Quantos jogos? <button type="button" class="dica" aria-label="O que é: quantos jogos" aria-expanded="false" aria-controls="d1">?</button></legend>
+        <div class="balao" id="d1" role="note" hidden>Cada jogo é uma aposta separada, com números diferentes. Mais jogos, mais chance e mais gasto.</div>
         <div class="contador">
           <button type="button" id="menos" aria-label="Diminuir 5 jogos">−5</button>
           <output id="qtd" aria-live="polite">10</output>
@@ -36,23 +37,29 @@
         </div>
       </fieldset>
       <fieldset>
-        <legend>Quantos números em cada jogo?</legend>
+        <legend>Quantos números em cada jogo? <button type="button" class="dica" aria-label="O que é: números em cada jogo" aria-expanded="false" aria-controls="d2">?</button></legend>
+        <div class="balao" id="d2" role="note" hidden>O jogo normal usa a menor quantidade. Marcar mais números numa aposta aumenta a chance, mas o preço sobe na mesma proporção: ela vale por vários jogos normais.</div>
         <div class="opcoes" id="tamanhos"></div>
         <p class="ajuda" id="ajudaTamanho"></p>
       </fieldset>
       <fieldset>
-        <legend>Com base em quê?</legend>
+        <legend>Com base em quê? <button type="button" class="dica" aria-label="O que é: base dos números" aria-expanded="false" aria-controls="d3">?</button></legend>
+        <div class="balao" id="d3" role="note" hidden><b>Só concursos com ganhador:</b> conta apenas os sorteios em que alguém levou o prêmio principal.<br><b>Todos os concursos:</b> conta todos os sorteios desde o primeiro.</div>
         <div class="opcoes largas" id="bases"></div>
       </fieldset>
       <fieldset>
-        <legend>Quanto favorecer os que mais saíram?</legend>
+        <legend>Quanto favorecer os que mais saíram? <button type="button" class="dica" aria-label="O que é: favorecer os que mais saíram" aria-expanded="false" aria-controls="d4">?</button></legend>
+        <div class="balao" id="d4" role="note" hidden>Imagine um globo com bolinhas a mais para os números que mais saíram.<br><b>Pouco:</b> quase tudo igual, só um empurrãozinho.<br><b>Médio:</b> os que mais saíram aparecem mais, mas os outros ainda entram.<br><b>Muito:</b> os jogos se concentram nos que mais saíram e ficam parecidos entre si.<br>Muda o estilo do palpite, não a chance de ganhar.</div>
         <div class="opcoes largas" id="niveis"></div>
+        <p class="ajuda" id="ajudaNivel"></p>
       </fieldset>
       <div class="conta" aria-live="polite">
         <p><span>Vai custar</span><strong id="custo"></strong></p>
         <p><span>Chance do prêmio principal</span><b id="chance"></b></p>
       </div>
       <button class="principal" id="gerar"></button>
+      <a class="caixa" href="https://www.loteriasonline.caixa.gov.br/silce-web/">Abrir a CAIXA para apostar</a>
+      <p class="ajuda semTopo">No celular, abre o aplicativo Loterias CAIXA se ele estiver instalado. Se não estiver, abre o site. <a href="https://www.caixa.gov.br/atendimento/aplicativos/app-loterias" target="_blank" rel="noopener">Baixar o aplicativo</a></p>
     </form>
 
     <div class="volante" id="volante">
@@ -73,6 +80,7 @@
     </div>
     <ol class="jogos" id="jogos"></ol>
     <p class="ajuda">Toque num jogo para vê-lo no volante. Marque “Apostei” conforme for registrando na CAIXA. A lista fica guardada só neste aparelho.</p>
+    <a class="caixa" href="https://www.loteriasonline.caixa.gov.br/silce-web/">Abrir a CAIXA para apostar</a>
   </section>
 
   <section class="bloco" id="cobrir">
@@ -109,7 +117,7 @@
       <div>
         <h3>Pela internet</h3>
         <ol>
-          <li>Entre em <a href="https://www.loteriasonline.caixa.gov.br" target="_blank" rel="noopener">loteriasonline.caixa.gov.br</a> ou no aplicativo Loterias CAIXA.</li>
+          <li>Toque em <a class="irCaixa" href="https://www.loteriasonline.caixa.gov.br/silce-web/">Abrir a CAIXA</a>. No celular, ele abre o aplicativo se estiver instalado.</li>
           <li>Faça o login da CAIXA. É preciso ter CPF e 18 anos ou mais.</li>
           <li>Escolha <span class="nomeJogo"></span> e a quantidade de números de cada jogo.</li>
           <li>Marque os números do Jogo 1 e coloque no carrinho. Repita com os outros.</li>
@@ -140,7 +148,7 @@
 </footer>
 <div class="aviso" id="aviso" role="status"></div>
 <script src="dados/dados.js"></script>
-<script src="gerador.js"></script>
-<script src="app.js"></script>
+<script src="gerador.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

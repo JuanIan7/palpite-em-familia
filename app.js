@@ -11,6 +11,11 @@ const umEm = (x) => x <= 1.0000001 ? "100%" : x < 10 ? `1 em ${x.toLocaleString(
 const BASES = [["ganhou", "Só concursos com ganhador"], ["todos", "Todos os concursos"]];
 const NIVEIS = [["pouco", "Pouco"], ["medio", "Médio"], ["muito", "Muito"]];
 
+const EXPLICA = { pouco: "Quase um sorteio comum, com um empurrãozinho para os que mais saíram.",
+  medio: "Os que mais saíram aparecem mais, mas os outros ainda entram.",
+  muito: "Os jogos se concentram nos que mais saíram e ficam parecidos entre si." };
+const ROTA = { megasena: "mega-sena", quina: "quina", lotofacil: "lotofacil" };
+
 let est = { jogo: "megasena", porJogo: {} };
 try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && G.JOGOS[s.jogo] && s.porJogo) est = s; } catch { /* começa do zero */ }
 function valido(id, s) { // o que veio do aparelho só entra se fizer sentido
@@ -28,14 +33,22 @@ const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); 
 function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("on"), 2600); }
 function no(tag, props = {}, ...filhos) { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; }
 function data(d) { const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(d || ""); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; }
-function proximo(id) { const p = D[id].proximo, d = data(p && p.data), h = new Date(); h.setHours(0, 0, 0, 0); return d && d >= h ? p : null; }
+function proximo(id) { // null só quando a data guardada já passou e a CAIXA ainda não informou a nova
+  const p = D[id].proximo, d = data(p && p.data), h = new Date(); h.setHours(0, 0, 0, 0);
+  return d && d >= h ? p : null;
+}
+function quando(t) {
+  const d = data(t), h = new Date(); h.setHours(0, 0, 0, 0);
+  const dias = Math.round((d - h) / 864e5);
+  return (dias === 0 ? "hoje" : dias === 1 ? "amanhã" : ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d.getDay()]) + ", " + t.slice(0, 5);
+}
 
 function abas() {
   $("abas").replaceChildren(...Object.entries(G.JOGOS).map(([id, j]) => {
     const p = proximo(id), b = no("button", { type: "button" }, no("b", { textContent: j.nome }));
     b.dataset.id = id; b.setAttribute("aria-pressed", id === est.jogo);
     if (p && p.premio) b.append(no("strong", { textContent: milhoes(p.premio) }));
-    if (p) b.append(no("small", { textContent: `sorteio em ${p.data.slice(0, 5)}` }));
+    b.append(no("small", { textContent: "Próximo sorteio:" }), no("small", { className: "dia", textContent: p ? quando(p.data) : "aguardando a CAIXA" }));
     b.onclick = () => { est.jogo = id; guardar(); tudo(); };
     return b;
   }));
@@ -53,6 +66,7 @@ function painel() {
   $("ajudaTamanho").textContent = mult === 1 ? `Jogo normal, ${real(preco)} cada.` : `${real(preco)} cada. Vale por ${inteiro(mult)} jogos normais.`;
   opcoes($("bases"), BASES, s.base, (v) => { s.base = v; });
   opcoes($("niveis"), NIVEIS, s.nivel, (v) => { s.nivel = v; });
+  $("ajudaNivel").textContent = EXPLICA[s.nivel];
   $("custo").textContent = real(preco * s.qtd);
   $("chance").textContent = (mult > 1 ? "até " : "") + umEm(G.combinacoes(j) / (mult * s.qtd));
   $("gerar").textContent = `Gerar ${s.qtd} jogos`;
@@ -144,6 +158,11 @@ function tudo() {
   document.documentElement.dataset.jogo = est.jogo;
   document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--tinta").trim();
   document.querySelectorAll(".nomeJogo").forEach((x) => { x.textContent = J().nome; });
+  // endereço que a própria CAIXA registrou para abrir o aplicativo no iPhone e no Android
+  document.querySelectorAll(".caixa,.irCaixa").forEach((a) => {
+    a.href = "https://www.loteriasonline.caixa.gov.br/silce-web/#/" + ROTA[est.jogo];
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches) { a.target = "_blank"; a.rel = "noopener"; } // no celular, aba nova atrapalha a abertura do aplicativo
+  });
   abas(); painel(); volante(); resultado(); cobrir(); historico(); verdade(); virada();
 }
 function texto() {
@@ -172,9 +191,55 @@ $("imprimir").onclick = () => window.print();
 $("atualizado").textContent = `Histórico atualizado em ${new Date(window.DADOS.atualizado).toLocaleDateString("pt-BR")}.`;
 tudo();
 
-// prêmio e data do próximo sorteio, direto da CAIXA (se falhar, ficam os valores guardados)
-for (const id in G.JOGOS) fetch("https://servicebus2.caixa.gov.br/portaldeloterias/api/" + id, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then((r) => r.json()).then((d) => {
-  if (!Number.isInteger(d.numero) || d.numero < D[id].ultimo.concurso || !data(d.dataProximoConcurso)) return;
-  D[id].proximo = { concurso: d.numeroConcursoProximo, data: d.dataProximoConcurso, premio: +d.valorEstimadoProximoConcurso || 0 };
-  abas(); if (id === est.jogo) cobrir();
-}).catch(() => {});
+// explicações do "?": passar o mouse, tocar ou usar o teclado
+const dicas = [...document.querySelectorAll(".dica")];
+function balao(b, abrir) { dicas.forEach((x) => { const v = x === b && abrir; x.setAttribute("aria-expanded", v); $(x.getAttribute("aria-controls")).hidden = !v; }); }
+let fixo = null; // aberto por toque ou clique: só fecha com outro toque
+dicas.forEach((b) => {
+  b.onclick = (ev) => { ev.stopPropagation(); fixo = fixo === b ? null : b; balao(b, fixo === b); };
+  b.onpointerenter = (ev) => { if (ev.pointerType === "mouse" && !fixo) balao(b, true); };
+  b.onpointerleave = (ev) => { if (ev.pointerType === "mouse" && !fixo) balao(b, false); };
+});
+const fecharDica = () => { fixo = null; balao(null, false); };
+document.addEventListener("click", (ev) => { if (!ev.target.closest(".balao")) fecharDica(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharDica(); });
+
+// resultados novos, direto da CAIXA: ao abrir, ao voltar para a página e a cada 10 minutos
+const buscar = (url) => fetch(url, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+function traduzir(d) { // as duas fontes no mesmo formato
+  const f = (d.listaRateioPremio || d.premiacoes || [])[0] || {};
+  return { concurso: d.numero || d.concurso, data: d.dataApuracao || d.data, dezenas: (d.listaDezenas || d.dezenas || []).map(Number).sort((a, b) => a - b),
+    ganhadores: f.numeroDeGanhadores ?? f.ganhadores ?? 0,
+    proximo: { concurso: d.numeroConcursoProximo || d.proximoConcurso, data: d.dataProximoConcurso, premio: +d.valorEstimadoProximoConcurso || 0 } };
+}
+const consultar = (id, n) => buscar("https://servicebus2.caixa.gov.br/portaldeloterias/api/" + id + (n ? "/" + n : ""))
+  .catch(() => buscar("https://loteriascaixa-api.herokuapp.com/api/" + id + "/" + (n || "latest"))).then(traduzir);
+const completo = (id, r) => { const j = G.JOGOS[id]; return Number.isInteger(r.concurso) && new Set(r.dezenas).size === j.k && r.dezenas.every((x) => Number.isInteger(x) && x >= 1 && x <= j.total); };
+async function conferir(id) {
+  const r = await consultar(id), u = D[id].ultimo;
+  if (!Number.isInteger(r.concurso) || r.concurso < u.concurso) return false;
+  if (data(r.proximo.data)) D[id].proximo = r.proximo;
+  if (r.concurso === u.concurso || r.concurso - u.concurso > 15 || !completo(id, r)) return false;
+  const faltam = await Promise.all(Array.from({ length: r.concurso - u.concurso - 1 }, (_, i) => consultar(id, u.concurso + 1 + i)));
+  const novos = [...faltam, r];
+  if (!novos.every((x, i) => completo(id, x) && x.concurso === u.concurso + 1 + i)) return false;
+  for (const x of novos) {
+    G.somar(G.JOGOS[id], D[id].todos, x.dezenas);
+    if (x.ganhadores > 0) { G.somar(G.JOGOS[id], D[id].ganhou, x.dezenas); D[id].ganhadores += x.ganhadores; }
+  }
+  D[id].ultimo = { concurso: r.concurso, data: r.data, dezenas: r.dezenas, ganhadores: r.ganhadores };
+  return true;
+}
+let ultimaConferida = 0, conferindo = false;
+async function conferirTudo() {
+  if (conferindo) return;
+  conferindo = true; ultimaConferida = Date.now();
+  const ids = Object.keys(G.JOGOS), res = await Promise.allSettled(ids.map(conferir));
+  conferindo = false;
+  if (res[ids.indexOf(est.jogo)].value === true) { volante(); historico(); }
+  abas(); cobrir();
+  if (res.every((x) => x.status === "fulfilled")) $("conferido").textContent = `Datas e prêmios conferidos na CAIXA às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.`;
+}
+conferirTudo();
+setInterval(() => { if (!document.hidden) conferirTudo(); }, 600000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ultimaConferida > 60000) conferirTudo(); });

@@ -30,6 +30,15 @@ a{color:var(--tinta)}
 .mesa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--folha);border:2px solid var(--tinta);border-top:0;border-radius:0 0 14px 14px}
 .painel{padding:1.5rem;display:grid;gap:1.25rem;align-content:start}
 legend{font:600 1.25rem/1.2 var(--cond);color:var(--tinta);padding:0;margin-bottom:.5rem}
+fieldset{position:relative}
+.dica{position:relative;width:1.55rem;height:1.55rem;margin-left:.3rem;padding:0;border:2px solid var(--tinta);border-radius:50%;background:#fff;color:var(--tinta);font:700 1rem/1 Barlow,sans-serif;vertical-align:.08em}
+.dica::after{content:"";position:absolute;inset:-.65rem}
+.dica[aria-expanded=true]{background:var(--tinta);color:#fff}
+.balao{position:absolute;z-index:4;left:0;bottom:calc(100% + .4rem);width:min(25rem,100%);background:var(--caneta);color:#fff;border-radius:10px;padding:.85rem 1rem;font-size:1rem;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.caixa{display:block;text-align:center;border:2px solid var(--tinta);border-radius:10px;background:#fff;color:var(--tinta);font:600 1.3rem/1 var(--cond);padding:.9rem;text-decoration:none}
+.caixa:hover{background:rgba(var(--rgb),.1)}
+.resultado .caixa{margin-top:1rem}
+.painel .semTopo{margin-top:-.7rem}
 .contador{display:flex;align-items:center;gap:.6rem}
 .contador button{width:3.6rem;height:3rem;border:2px solid var(--tinta);border-radius:8px;background:#fff;color:var(--tinta);font:700 1.3rem var(--cond)}
 .contador button:disabled{opacity:.35;cursor:default}
@@ -126,6 +135,6 @@ footer{margin-top:3rem;padding:1.4rem 0 2.5rem;border-top:2px dashed rgba(var(--
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{
-  body{background:#fff}.topo .lema,.abas,.mesa,.bloco,.acoes,footer,.aviso,.resultado>.ajuda{display:none!important}
+  body{background:#fff}.topo .lema,.abas,.mesa,.bloco,.acoes,footer,.aviso,.resultado>.ajuda,.caixa{display:none!important}
   .resultado{border:0;padding:0}.jogos li{break-inside:avoid}
 }

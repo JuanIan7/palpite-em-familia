@@ -104,6 +104,11 @@ def main():
         else:
             h = json.loads(arq.read_text())
         ultimo, proximo = buscar(jogo)
+        if len(set(ultimo[3])) != k:  # resultado ainda sendo lançado: fica para a próxima rodada
+            print(jogo, "resultado incompleto, aguardando")
+            ultimo = h[-1]
+        if ultimo[0] > h[-1][0]:  # o anterior pode ter ganho os ganhadores depois
+            h[-1] = buscar(jogo, h[-1][0])[0]
         for num in range(h[-1][0] + 1, ultimo[0]):
             h.append(buscar(jogo, num)[0])
         if ultimo[0] > h[-1][0]:
@@ -124,8 +129,12 @@ def main():
                        "ganhou": estatistica([c[3] for c in ganhos], total, k),
                        "passado": teste_do_passado(h, total, k)}
         print(jogo, h[-1][0], h[-1][1], "próximo", proximo, saida[jogo]["passado"])
+    destino = DADOS / "dados.js"
+    if destino.exists() and json.loads(destino.read_text()[len("window.DADOS="):].rstrip(";\n"))["jogos"] == json.loads(json.dumps(saida)):
+        print("nada mudou")
+        return
     agora = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-    (DADOS / "dados.js").write_text("window.DADOS=" + json.dumps({"atualizado": agora, "jogos": saida}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    destino.write_text("window.DADOS=" + json.dumps({"atualizado": agora, "jogos": saida}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
 if __name__ == "__main__":

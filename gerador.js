@@ -70,10 +70,26 @@
     }
     return jogos;
   }
+  // soma um sorteio novo na estatística (mesma conta de scripts/atualizar.py)
+  function somar(j, est, dezenas) {
+    const d = [...dezenas].sort((a, b) => a - b), tem = new Set(d);
+    est.comSeguidos = (est.comSeguidos * est.n + (d.some((x) => tem.has(x + 1)) ? 1 : 0)) / (est.n + 1);
+    est.n++;
+    d.forEach((a, i) => { est.freq[a - 1]++; for (const b of d.slice(i + 1)) est.pares[indicePar(j.total, a, b)]++; });
+    const p = d.filter((x) => x % 2 === 0).length; est.qtdPares[p] = (est.qtdPares[p] || 0) + 1;
+    const todos = [], seguidos = [];
+    for (let a = 1; a < j.total; a++) for (let b = a + 1; b <= j.total; b++) {
+      const q = est.pares[indicePar(j.total, a, b)];
+      if (q) { todos.push([a, b, q]); if (b === a + 1) seguidos.push([a, b, q]); }
+    }
+    const cinco = (l) => l.sort((x, y) => y[2] - x[2] || x[0] - y[0] || x[1] - y[1]).slice(0, 5);
+    est.topPares = cinco(todos); est.topSeguidos = cinco(seguidos);
+    for (const t of est.topTrios) if (tem.has(t[0]) && tem.has(t[1]) && tem.has(t[2])) t[3]++;
+  }
   const maisSorteados = (est, n) => est.freq.map((f, i) => [i + 1, f]).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n).map((x) => x[0]);
   function cobertura(j, n) { // cobrir todas as combinações de n números
     const jogos = comb(n, j.k);
     return { jogos, custo: jogos * j.preco, umEm: combinacoes(j) / jogos };
   }
-  return { JOGOS, FORCA, comb, precoAposta, combinacoes, indicePar, gerar, formatoComum, maisSorteados, cobertura };
+  return { JOGOS, FORCA, comb, precoAposta, combinacoes, indicePar, gerar, formatoComum, somar, maisSorteados, cobertura };
 });
